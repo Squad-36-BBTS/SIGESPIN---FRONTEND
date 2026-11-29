@@ -43,10 +43,11 @@ export default function NotificacoesPage() {
                   {novas !== null && i < novas && <Selo classe="border-bb-yellow bg-bb-yellow/30 text-bb-slate">Nova</Selo>}
                 </p>
                 <Link to={`/app/projetos/${n.projetoId}?aba=kanban`} className="text-bb-blue hover:underline">
-                  {n.projetoTitulo}
+                  {n.projetoTitulo || 'Ver o projeto'}
                 </Link>
                 <p className="mt-0.5 text-xs text-bb-muted" title={formatarDataHora(n.criadaEm)}>
-                  {n.autor.nome} · {tempoRelativo(n.criadaEm)}
+                  {n.autor ? `${n.autor.nome} · ` : ''}
+                  {tempoRelativo(n.criadaEm)}
                 </p>
               </div>
             </li>

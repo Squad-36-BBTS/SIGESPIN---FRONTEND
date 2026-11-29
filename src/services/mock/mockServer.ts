@@ -243,10 +243,19 @@ export async function analisarDemanda(req: AnaliseIaRequest): Promise<AnaliseIaR
   const t = `${req.titulo} ${req.descricaoDor}`.toLowerCase();
   if (t.includes('#offline')) throw new ApiError(503, 'IA_INDISPONIVEL', 'O serviço de IA está indisponível no momento.');
   let hipoteseSolucao = 'Mapear o processo atual com a área demandante para definir a hipótese de solução mais adequada.';
-  if (/fraude|segur|golpe|ataque|invas|risco|senha/.test(t)) hipoteseSolucao = 'Aplicar detecção de anomalias em tempo real com score de risco, sob supervisão do time de segurança.';
-  else if (/cliente|digital|canal|app|venda|produto|receita/.test(t)) hipoteseSolucao = 'Criar uma jornada digital de autoatendimento integrada aos sistemas existentes, medindo conversão e satisfação.';
-  else if (/manual|tempo|custo|retrabalho|processo|automat|eficien|energia|papel/.test(t)) hipoteseSolucao = 'Automatizar as etapas repetitivas com IA e regras de negócio, mantendo revisão humana nos casos de exceção.';
-  return { hipoteseSolucao, trlSugerido: 2, observacoes: 'Sugestão simulada a partir do título e da descrição. Revise antes de enviar.' };
+  let arenaSugerida: AnaliseIaResponse['arenaSugerida'] = 'A_DEFINIR';
+  if (/fraude|segur|golpe|ataque|invas|risco|senha/.test(t)) {
+    hipoteseSolucao = 'Aplicar detecção de anomalias em tempo real com score de risco, sob supervisão do time de segurança.';
+    arenaSugerida = 'SEGURANCA_INTEGRADA';
+  } else if (/cliente|digital|canal|app|venda|produto|receita/.test(t)) {
+    hipoteseSolucao = 'Criar uma jornada digital de autoatendimento integrada aos sistemas existentes, medindo conversão e satisfação.';
+    arenaSugerida = 'NEGOCIOS_DIGITAIS';
+  } else if (/manual|tempo|custo|retrabalho|processo|automat|eficien|energia|papel/.test(t)) {
+    hipoteseSolucao = 'Automatizar as etapas repetitivas com IA e regras de negócio, mantendo revisão humana nos casos de exceção.';
+    arenaSugerida = 'EFICIENCIA_OPERACIONAL';
+  }
+  // Mesmo formato da API (já convertido): hipótese, TRL, arena e justificativa
+  return { hipoteseSolucao, trlSugerido: 2, arenaSugerida, potencialLeiDoBem: arenaSugerida !== 'A_DEFINIR', observacoes: 'Sugestão simulada a partir do título e da descrição. Revise antes de enviar.' };
 }
 
 // ---------------- Ações de mobilização ----------------

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { IMAGENS } from './imagens';
 import { Campo, Spinner } from '@/components/common/ui';
 import { useAuth } from '@/hooks';
-import { USE_MOCK } from '@/services/api';
+import { mensagemErro, USE_MOCK } from '@/services/api';
 import { SENHA_DEMO, USUARIOS, USUARIOS_SELETOR } from '@/services/mock/seed';
 import { ApiError } from '@/types/api';
 import { rotuloUsuario } from '@/utils/constants';
@@ -49,8 +49,8 @@ export default function LoginPage() {
 
   if (autenticado) return <Navigate to={destino} replace />;
 
-  const bloquear = () => {
-    setBloqueadoAte(Date.now() + BLOQUEIO_SEG * 1000);
+  const bloquear = (segundos = BLOQUEIO_SEG) => {
+    setBloqueadoAte(Date.now() + segundos * 1000);
     setAgora(Date.now());
   };
 
@@ -67,13 +67,17 @@ export default function LoginPage() {
       navigate(destino, { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
-        bloquear();
+        // O servidor diz quanto esperar no cabeçalho Retry-After
+        bloquear(err.retryAfter ?? BLOQUEIO_SEG);
         setErro('Muitas tentativas. Aguarde para tentar novamente.');
-      } else {
+      } else if (err instanceof ApiError && err.codigo === 'CREDENCIAIS_INVALIDAS') {
         const n = falhas + 1;
         setFalhas(n);
         if (n >= MAX_TENTATIVAS) bloquear();
-        setErro(err instanceof ApiError ? err.message : 'Não foi possível entrar.');
+        setErro(mensagemErro(err));
+      } else {
+        // Sem resposta do servidor não conta como tentativa errada
+        setErro(err instanceof ApiError ? mensagemErro(err) : 'Não foi possível entrar.');
       }
     } finally {
       setEnviando(false);

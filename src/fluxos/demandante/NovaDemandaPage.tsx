@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CheckCircle2, Lightbulb, Megaphone, Sprout, WandSparkles } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Lightbulb, Megaphone, ShieldAlert, Sprout, WandSparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -6,14 +6,19 @@ import { toast } from 'sonner';
 import { ArenaBadge, Campo, OrigemBadge, PageHeader, SeloSimulado, Spinner } from '@/components/common/ui';
 import { useAsync, useAuth } from '@/hooks';
 import { campanhaService, iaService, projetoService, recomendacaoService } from '@/services';
-import { mensagemErro } from '@/services/api';
+import { mensagemErro, USE_MOCK } from '@/services/api';
 import { ApiError } from '@/types/api';
-import type { OrigemDemanda } from '@/types/domain';
-import { AREAS_DEMANDANTES, ORIGEM_DESCRICAO, ORIGEM_LABEL, TIPO_CAMPANHA_LABEL, TRL_DEFINICOES, areaNome } from '@/utils/constants';
+import type { AnaliseIaResponse, OrigemDemanda } from '@/types/domain';
+import { ARENA_LABEL, AREAS_DEMANDANTES, ORIGEM_DESCRICAO, ORIGEM_LABEL, TIPO_CAMPANHA_LABEL, TRL_DEFINICOES, areaNome } from '@/utils/constants';
 import { formatarData } from '@/utils/formatters';
 import { porPerfil } from '@/utils/permissoes';
 
 const MAX_TITULO = 255;
+
+// Marca os campos que a IA preencheu; some quando a pessoa edita o campo
+function SugeridoIa() {
+  return <span className="ml-1.5 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">Sugerido pela IA</span>;
+}
 
 // Cadastro de demanda (guia, seção 3): título, descrição da dor, área, origem, TRL inicial declarado e
 // hipótese opcional. A demanda começa em Ideação com a arena "A definir". Também converte uma
@@ -38,6 +43,10 @@ export default function NovaDemandaPage() {
   });
   const [revisando, setRevisando] = useState(false);
   const [sugerindo, setSugerindo] = useState(false);
+  // Campos preenchidos pela IA e o resto da sugestão (arena e Lei do Bem são definidos depois pelo Especialista)
+  const [sugeridos, setSugeridos] = useState({ hipotese: false, trl: false });
+  const [sugestao, setSugestao] = useState<AnaliseIaResponse | null>(null);
+  const [esperaIa, setEsperaIa] = useState(0);
   const [salvando, setSalvando] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const set = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }));
@@ -49,6 +58,13 @@ export default function NovaDemandaPage() {
   }, [rec]);
 
   const acaoSel = (campanhas.dados ?? []).find((c) => c.id === form.acaoMobilizacaoId);
+
+  // 429: contagem regressiva do Retry-After antes de liberar o botão de novo
+  useEffect(() => {
+    if (esperaIa <= 0) return;
+    const t = setTimeout(() => setEsperaIa((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [esperaIa]);
 
   const validar = () => {
     const e: Record<string, string> = {};
@@ -69,10 +85,18 @@ export default function NovaDemandaPage() {
     setSugerindo(true);
     try {
       const r = await iaService.analisarDemanda({ titulo: form.titulo, descricaoDor: form.descricaoDor });
+      // É sugestão, não decisão: preenche o formulário e a pessoa revisa antes de salvar
       set({ hipoteseSolucao: r.hipoteseSolucao, trlInicialDeclarado: r.trlSugerido });
-      toast.info(r.observacoes ?? 'Sugestão aplicada. Revise antes de enviar.');
+      setSugeridos({ hipotese: !!r.hipoteseSolucao, trl: true });
+      setSugestao(r);
+      toast.info('Sugestão aplicada. Revise antes de enviar.');
     } catch (e) {
-      toast.warning(e instanceof ApiError && e.status === 503 ? 'A IA está indisponível agora. Preencha a hipótese manualmente.' : mensagemErro(e));
+      // Se a IA falhar, o cadastro continua manual: nunca bloqueia
+      if (e instanceof ApiError && e.status === 429) {
+        setEsperaIa(e.retryAfter ?? 30);
+        toast.warning('Muitas análises seguidas. Aguarde a contagem para tentar de novo, ou preencha manualmente.');
+      } else if (e instanceof ApiError && (e.status === 503 || e.status === 0)) toast.warning('A IA está indisponível agora. Preencha a hipótese manualmente.');
+      else toast.warning(`${mensagemErro(e)} Preencha a hipótese manualmente.`);
     } finally {
       setSugerindo(false);
     }
@@ -181,7 +205,8 @@ export default function NovaDemandaPage() {
                       <option value={0}>{campanhas.carregando ? 'Carregando…' : 'Selecione…'}</option>
                       {(campanhas.dados ?? []).map((c) => (
                         <option key={c.id} value={c.id}>
-                          {TIPO_CAMPANHA_LABEL[c.tipo]} · {c.titulo} ({c.status === 'ABERTA' ? `até ${formatarData(c.fim)}` : 'encerrada'})
+                          {/* O back-end guarda só nome e descrição: sem datas, mostra só o título */}
+                          {c.fim ? `${TIPO_CAMPANHA_LABEL[c.tipo]} · ${c.titulo} (${c.status === 'ABERTA' ? `até ${formatarData(c.fim)}` : 'encerrada'})` : c.titulo}
                         </option>
                       ))}
                     </select>
@@ -213,8 +238,24 @@ export default function NovaDemandaPage() {
             </Campo>
           </div>
           <div className="mt-5 grid gap-5 md:grid-cols-[1fr_1.4fr]">
-            <Campo label="TRL inicial declarado" dica={TRL_DEFINICOES[form.trlInicialDeclarado].titulo} htmlFor="trl">
-              <select id="trl" className="input" value={form.trlInicialDeclarado} onChange={(e) => set({ trlInicialDeclarado: Number(e.target.value) })}>
+            <Campo
+              label={
+                <>
+                  TRL inicial declarado{sugeridos.trl && <SugeridoIa />}
+                </>
+              }
+              dica={TRL_DEFINICOES[form.trlInicialDeclarado].titulo}
+              htmlFor="trl"
+            >
+              <select
+                id="trl"
+                className="input"
+                value={form.trlInicialDeclarado}
+                onChange={(e) => {
+                  set({ trlInicialDeclarado: Number(e.target.value) });
+                  setSugeridos((s) => ({ ...s, trl: false }));
+                }}
+              >
                 {Array.from({ length: 9 }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
                     TRL {i + 1}
@@ -222,13 +263,50 @@ export default function NovaDemandaPage() {
                 ))}
               </select>
             </Campo>
-            <Campo label="Hipótese de solução (opcional)" htmlFor="hip">
-              <textarea id="hip" rows={3} className="input" value={form.hipoteseSolucao} onChange={(e) => set({ hipoteseSolucao: e.target.value })} />
+            <Campo
+              label={
+                <>
+                  Hipótese de solução (opcional){sugeridos.hipotese && <SugeridoIa />}
+                </>
+              }
+              htmlFor="hip"
+            >
+              <textarea
+                id="hip"
+                rows={3}
+                className="input"
+                value={form.hipoteseSolucao}
+                onChange={(e) => {
+                  set({ hipoteseSolucao: e.target.value });
+                  setSugeridos((s) => ({ ...s, hipotese: false }));
+                }}
+              />
             </Campo>
           </div>
-          <button type="button" className="btn-ghost btn-sm mt-3" onClick={sugerir} disabled={sugerindo}>
-            {sugerindo ? <Spinner /> : <WandSparkles className="h-4 w-4" />} Sugerir hipótese e TRL com IA <SeloSimulado texto="IA simulada" />
-          </button>
+          <div className="mt-3 rounded-lg border border-bb-line bg-slate-50 p-3">
+            <button type="button" className="btn-ghost btn-sm" onClick={sugerir} disabled={sugerindo || esperaIa > 0}>
+              {sugerindo ? <Spinner /> : <WandSparkles className="h-4 w-4" />}
+              {esperaIa > 0 ? `Tente de novo em ${esperaIa} s` : 'Sugerir hipótese e TRL com IA'}
+              {USE_MOCK && <SeloSimulado texto="IA simulada" />}
+            </button>
+            {/* Aviso obrigatório do guia de integração */}
+            <p className="mt-2 flex gap-1.5 text-xs text-slate-600">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              A análise usa um serviço externo gratuito. Não informe dados pessoais, de clientes ou sigilosos.
+            </p>
+            {sugestao && (sugestao.arenaSugerida || sugestao.observacoes) && (
+              <p className="mt-2 text-xs text-slate-600">
+                {sugestao.arenaSugerida && (
+                  <>
+                    Arena sugerida: <strong>{ARENA_LABEL[sugestao.arenaSugerida]}</strong>
+                    {sugestao.potencialLeiDoBem !== undefined && <> · Potencial Lei do Bem: {sugestao.potencialLeiDoBem ? 'sim' : 'não'}</>}.{' '}
+                  </>
+                )}
+                {sugestao.observacoes}
+                {sugestao.arenaSugerida && ' A demanda começa com a arena “A definir”; o Especialista define a arena depois.'}
+              </p>
+            )}
+          </div>
 
           <div className="mt-6 flex justify-end border-t border-bb-line pt-5">
             <button className="btn-primary h-11 px-5" onClick={() => validar() && setRevisando(true)} disabled={!!recEncerrada}>
