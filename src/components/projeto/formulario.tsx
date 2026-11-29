@@ -75,13 +75,13 @@ export function FormularioConfirmado({
       onFechar();
     } catch (er) {
       if (er instanceof ApiError && er.status === 409 && aoConflitar) {
-        toast.error(er.message, { duration: 8000 });
+        toast.error(mensagemErro(er), { duration: 8000 });
         setRevisando(false);
         aoConflitar();
       } else if (er instanceof ApiError && er.status === 409) {
-        toast.error(er.message, { action: { label: 'Recarregar', onClick: onAtualizar }, duration: 10000 });
+        toast.error(mensagemErro(er), { action: { label: 'Recarregar', onClick: onAtualizar }, duration: 10000 });
         onFechar();
-      } else if (er instanceof ApiError && ['UPLOAD_FALHOU', 'TIPO_INVALIDO', 'TAMANHO_INVALIDO'].includes(er.codigo)) {
+      } else if (er instanceof ApiError && ['UPLOAD_FALHOU', 'TIPO_INVALIDO', 'TAMANHO_INVALIDO', 'ARQUIVO_INVALIDO', 'ARQUIVO_AUSENTE', 'ARQUIVO_MUITO_GRANDE'].includes(er.codigo)) {
         const arquivo = (er.detalhes as Record<string, string> | undefined)?.arquivo ?? null;
         setFalhou(arquivo);
         setRevisando(false);

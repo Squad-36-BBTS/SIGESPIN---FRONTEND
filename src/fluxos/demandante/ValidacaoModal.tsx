@@ -45,7 +45,7 @@ export function ValidacaoModal({ entrega, onFechar, onFeito }: { entrega: Entreg
       ]}
       aviso={anterior ? 'A validação anterior continua registrada; esta será a manifestação mais recente.' : 'A validação fica registrada na entrega. Ela não muda o TRL nem a etapa do Kanban.'}
       enviar={async () => {
-        await entregaService.validar(entrega.id, { resultado, observacoes });
+        await entregaService.validar(entrega.projetoId, entrega.id, { resultado, observacoes });
         return `Validação registrada (${VALIDACAO_LABEL[resultado].toLowerCase()}). ${entrega.registradaPor.nome} verá o retorno.`;
       }}
       rotuloConfirmar="Registrar validação"

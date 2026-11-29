@@ -329,14 +329,14 @@ Por isso **cada zip roda sozinho**, e os quatro juntos formam o site completo.
 
 ### API
 
-As rotas da API ainda são **propostas** e ficam em `src/services/index.ts`; os DTOs usam os nomes de campo do guia. Para usar o back-end real, troque para `VITE_USE_MOCK=false`.
+Os serviços (`src/services/index.ts`) falam com a API publicada quando `VITE_USE_MOCK=false`; as diferenças de formato ficam em `src/services/adaptadores.ts`. Como ligar, o que foi adaptado e como foi testado: `docs/INTEGRACAO_API.md`.
 
 ---
 
 ## 8. Pontos em aberto
 
-1. As rotas definitivas da API da Fase 3 precisam ser confirmadas com o back-end.
-2. Como as evidências entram no projeto (upload) não está no guia; o protótipo simula o envio na aba Evidências (JPEG/JPG, PDF, DOC/DOCX, até 10 MB) e a rota real `POST /projetos/{id}/evidencias` (multipart) precisa ser confirmada com o back-end.
+1. O CORS da API publicada só libera `https://sigespin-frontend.vercel.app`; localhost usa o proxy do Vite (`API_PROXY`).
+2. O checklist por perfil do guia de integração precisa das senhas dos usuários `@sigespin.demo`.
 3. Quem cadastra ações de mobilização e como funciona o pedido de acesso (cadastro) ainda não foram definidos.
 4. Quais indicadores entram no dashboard.
 

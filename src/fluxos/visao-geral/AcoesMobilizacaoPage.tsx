@@ -36,22 +36,26 @@ export default function CampanhasPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {dados.map((c) => {
             const aberta = c.status === 'ABERTA';
+            // O back-end guarda só nome e descrição: sem datas, não mostra vigência, tema nem período
+            const temPeriodo = !!(c.inicio && c.fim);
             return (
               <article key={c.id} className={`card card-hover flex flex-col p-5 ${aberta ? '' : 'opacity-75'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <Selo classe="border-orange-200 bg-orange-50 text-orange-800">
                     <Megaphone className="h-3 w-3" /> {TIPO_CAMPANHA_LABEL[c.tipo]}
                   </Selo>
-                  <Selo classe={aberta ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-100 text-slate-500'}>{aberta ? 'Vigente' : 'Encerrada'}</Selo>
+                  {temPeriodo && <Selo classe={aberta ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-100 text-slate-500'}>{aberta ? 'Vigente' : 'Encerrada'}</Selo>}
                 </div>
                 <h2 className="mt-3 text-lg font-bold leading-snug">{c.titulo}</h2>
-                <p className="mt-1 text-xs font-semibold text-bb-blue">{c.tema}</p>
+                {c.tema && <p className="mt-1 text-xs font-semibold text-bb-blue">{c.tema}</p>}
                 <p className="mt-2 flex-1 text-sm text-bb-muted">{c.descricao}</p>
                 <div className="mt-4 flex items-center gap-4 text-xs text-bb-muted">
-                  <span className="flex items-center gap-1">
-                    <CalendarDays className="h-3.5 w-3.5" /> {formatarData(c.inicio)} a {formatarData(c.fim)}
-                  </span>
-                  <span className="font-bold text-bb-slate">{c.totalDemandas ?? 0} demandas</span>
+                  {temPeriodo && (
+                    <span className="flex items-center gap-1">
+                      <CalendarDays className="h-3.5 w-3.5" /> {formatarData(c.inicio)} a {formatarData(c.fim)}
+                    </span>
+                  )}
+                  {c.totalDemandas !== undefined && <span className="font-bold text-bb-slate">{c.totalDemandas} demandas</span>}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-bb-line pt-4">
                   <Link to={`/app/portfolio?campanha=${c.id}`} className="btn-ghost btn-sm">

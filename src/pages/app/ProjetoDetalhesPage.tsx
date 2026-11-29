@@ -1,11 +1,11 @@
 // Tela compartilhada: vai em todos os zips, mas só o responsável altera. Responsável: Zip 4 · Especialista · Dados e IA.
-import { Archive, ArrowLeft, ArrowRight, Check, Download, FileText, Gavel, History, Lightbulb, MessagesSquare, Paperclip, UserRound, UserRoundX } from 'lucide-react';
+import { Archive, ArrowLeft, ArrowRight, Check, FileText, Gavel, History, Lightbulb, MessagesSquare, Paperclip, UserRound, UserRoundX } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { ArenaBadge, BotaoAcao, EtapaBadge, Erro, OrigemBadge, Selo, Skeleton, TarefaBadge, TrlBadge, Vazio } from '@/components/common/ui';
-import { AnexarEvidenciasModal, ListaEvidencias } from '@/components/projeto/evidencias';
+import { AnexarEvidenciasModal, BaixarEvidencia, ListaEvidencias } from '@/components/projeto/evidencias';
 import { RadarChart } from '@/components/radar/RadarChart';
 import { TrlRegua } from '@/components/trl/TrlRegua';
 import { ACOES_PROJETO, temAcao } from '@/fluxos/projeto';
@@ -746,10 +746,8 @@ function Evidencias({ p, usuario, onAnexar }: { p: ProjetoDetalhe; usuario: Usua
                   <span className="text-bb-muted">{formatarDataHora(e.dataUpload)}</span>
                 </td>
                 <td className="px-5 py-3 text-right">
-                  {/* O link de download será fornecido pela API; o caminho do storage não é público */}
-                  <button className="btn-ghost btn-sm" disabled title="Download disponível após a integração com a API">
-                    <Download className="h-4 w-4" />
-                  </button>
+                  {/* Baixa como blob com o token (um link comum receberia 401) */}
+                  <BaixarEvidencia evidencia={e} />
                 </td>
               </tr>
             ))}

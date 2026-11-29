@@ -105,6 +105,7 @@ export interface Evidencia {
   enviadaPor: UsuarioResumo;
   estadoEnvio: EstadoEnvio;
   descricao?: string;
+  downloadUrl?: string; // com o back-end: começa com /api e exige o token (baixar como blob)
 }
 
 // Qualificação do Analista: todos os critérios são textos obrigatórios. Novas qualificações preservam as anteriores.
@@ -382,7 +383,7 @@ export type StatusRecomendacao = 'PENDENTE' | 'CONVERTIDA' | 'RECUSADA';
 export interface Recomendacao {
   id: number;
   autor: UsuarioResumo;
-  autorPerfil: PerfilUsuario;
+  autorPerfil?: PerfilUsuario | null; // o back-end só devolve o id do autor
   destinatario: UsuarioResumo;
   titulo: string;
   descricao: string;
@@ -398,8 +399,8 @@ export interface Notificacao {
   id: number;
   mensagem: string;
   projetoId: number;
-  projetoTitulo: string;
-  autor: UsuarioResumo;
+  projetoTitulo?: string; // o back-end manda só a mensagem, que já traz o contexto
+  autor?: UsuarioResumo | null;
   criadaEm: string;
 }
 
@@ -414,6 +415,9 @@ export interface AnaliseIaResponse {
   hipoteseSolucao: string;
   trlSugerido: number;
   observacoes?: string;
+  arenaSugerida?: ArenaTipo;
+  potencialLeiDoBem?: boolean;
+  scoresRadar?: ScoresRadar; // ponto de partida, não decisão
 }
 
 export interface CriarProjetoRequest {
