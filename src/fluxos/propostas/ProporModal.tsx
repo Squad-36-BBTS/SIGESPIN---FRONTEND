@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Campo } from '@/components/common/ui';
 import { FormularioConfirmado, Opcoes } from '@/components/projeto/formulario';
 import { propostaService } from '@/services';
+import { USE_MOCK } from '@/services/api';
 import type { EtapaKanban, TipoProposta, TipoTerminal } from '@/types/domain';
 import { TIPO_PROPOSTA_LABEL, TIPO_TERMINAL_LABEL } from '@/utils/constants';
 
@@ -108,11 +109,14 @@ export function ProporModal({ aberto, etapas, onFechar, onFeito }: { aberto: boo
                   <option value="DESCONTINUACAO">{TIPO_TERMINAL_LABEL.DESCONTINUACAO}</option>
                 </select>
               </Campo>
-              <div className="sm:col-span-2">
-                <Campo label="Descrição (opcional)" htmlFor="p-desc">
-                  <input id="p-desc" className="input" value={coluna.descricao} onChange={(e) => setColuna({ ...coluna, descricao: e.target.value })} />
-                </Campo>
-              </div>
+              {/* O back-end não guarda a descrição da coluna */}
+              {USE_MOCK && (
+                <div className="sm:col-span-2">
+                  <Campo label="Descrição (opcional)" htmlFor="p-desc">
+                    <input id="p-desc" className="input" value={coluna.descricao} onChange={(e) => setColuna({ ...coluna, descricao: e.target.value })} />
+                  </Campo>
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
