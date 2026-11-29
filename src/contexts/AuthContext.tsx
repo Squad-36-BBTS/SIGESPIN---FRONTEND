@@ -1,7 +1,8 @@
-import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { authService } from '@/services';
-import { TOKEN_KEY, USUARIO_KEY } from '@/services/api';
+import { TOKEN_KEY, USE_MOCK, USUARIO_KEY } from '@/services/api';
+import { ApiError } from '@/types/api';
 import type { PerfilUsuario, Usuario } from '@/types/domain';
 
 interface AuthContextValue {
@@ -26,6 +27,31 @@ function lerUsuario(): Usuario | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(lerUsuario);
+
+  // Com a API real, confere o token salvo ao reabrir a aba (o token dura 15 minutos). Um 401 limpa
+  // a sessão e o interceptor leva ao login com "Sua sessão expirou".
+  useEffect(() => {
+    if (USE_MOCK || !localStorage.getItem(TOKEN_KEY)) return;
+    let vivo = true;
+    authService
+      .eu()
+      .then((u) => {
+        if (!vivo || !u) return;
+        // Mantém a área técnica guardada no login (o /auth/me não a envia)
+        setUsuario((atual) => {
+          const novo = { ...atual, ...u } as Usuario;
+          localStorage.setItem(USUARIO_KEY, JSON.stringify(novo));
+          return novo;
+        });
+      })
+      .catch((e) => {
+        // Token vencido ou revogado: a sessão some também na landing e no login
+        if (vivo && e instanceof ApiError && e.status === 401) setUsuario(null);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   const entrar = useCallback(async (email: string, senha: string) => {
     const { token, usuario: u } = await authService.login(email, senha);

@@ -1,27 +1,55 @@
-import { FileText } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
-import { Anexos, Campo, SeloSimulado } from '@/components/common/ui';
+import { Anexos, Campo, chaveArquivo, SeloSimulado, Spinner, type EstadoArquivo } from '@/components/common/ui';
 import { evidenciaService } from '@/services';
+import { mensagemErro, USE_MOCK } from '@/services/api';
+import { ApiError } from '@/types/api';
 import type { Evidencia, ProjetoDetalhe } from '@/types/domain';
 import { formatarData, formatarTamanho } from '@/utils/formatters';
 
 import { FormularioConfirmado, nomesArquivos } from './formulario';
 
-// Anexar evidências ao projeto (envio simulado): JPEG/JPG, PDF ou Word até 10 MB cada.
+// Anexar evidências ao projeto: JPEG/JPG, PDF ou Word até 10 MB cada. Com o back-end, cada arquivo
+// vai numa chamada; se um falhar, os já enviados ficam no projeto e só o que falhou é reenviado.
 // Depois de anexadas, elas aparecem nos formulários de TRL, pedido de avanço, parecer e correção.
 export function AnexarEvidenciasModal({ projeto, aberto, onFechar, onFeito }: { projeto: ProjetoDetalhe; aberto: boolean; onFechar: () => void; onFeito: () => void }) {
   const [arquivos, setArquivos] = useState<File[]>([]);
   const [descricao, setDescricao] = useState('');
   const [erro, setErro] = useState<string | undefined>();
+  const [estados, setEstados] = useState<Record<string, EstadoArquivo>>({});
 
   useEffect(() => {
     if (aberto) {
       setArquivos([]);
       setDescricao('');
       setErro(undefined);
+      setEstados({});
     }
   }, [aberto]);
+
+  const pendentes = arquivos.filter((f) => estados[chaveArquivo(f)] !== 'enviado');
+  const marcar = (f: File, e: EstadoArquivo) => setEstados((atual) => ({ ...atual, [chaveArquivo(f)]: e }));
+
+  const enviar = async () => {
+    let enviados = arquivos.length - pendentes.length;
+    for (const f of pendentes) {
+      marcar(f, 'enviando');
+      try {
+        await evidenciaService.anexarUm(projeto.id, f, descricao);
+        marcar(f, 'enviado');
+        enviados++;
+      } catch (e) {
+        marcar(f, 'falhou');
+        // Os que já subiram continuam no projeto: atualiza o detalhe e pede para tentar só este de novo
+        if (enviados) onFeito();
+        const motivo = e instanceof ApiError ? mensagemErro(e) : 'Não foi possível enviar.';
+        throw new ApiError(e instanceof ApiError ? e.status : 0, 'UPLOAD_FALHOU', `${f.name}: ${motivo}`, { arquivo: f.name });
+      }
+    }
+    return `${enviados} evidência(s) anexada(s). Elas já podem ser selecionadas nos formulários do projeto.`;
+  };
 
   return (
     <FormularioConfirmado
@@ -31,24 +59,25 @@ export function AnexarEvidenciasModal({ projeto, aberto, onFechar, onFeito }: { 
       titulo="Anexar evidências"
       descricao={projeto.titulo}
       validar={() => {
-        setErro(arquivos.length ? undefined : 'Escolha ao menos um arquivo.');
-        return arquivos.length > 0;
+        setErro(pendentes.length ? undefined : 'Escolha ao menos um arquivo.');
+        return pendentes.length > 0;
       }}
       resumo={() => [
-        ['Arquivos', nomesArquivos(arquivos)],
-        ['Descrição', descricao.trim() || '—'],
+        ['Arquivos', nomesArquivos(pendentes)],
+        ...(USE_MOCK ? [['Descrição', descricao.trim() || '—'] as [string, string]] : []),
       ]}
-      aviso="Envio simulado no protótipo: o arquivo não sai do seu computador, só o nome e o tamanho ficam registrados."
-      enviar={async () => {
-        const novas = await evidenciaService.anexar(projeto.id, arquivos, descricao);
-        return `${novas.length} evidência(s) anexada(s). Elas já podem ser selecionadas nos formulários do projeto.`;
-      }}
+      aviso={
+        USE_MOCK
+          ? 'Envio simulado no protótipo: o arquivo não sai do seu computador, só o nome e o tamanho ficam registrados.'
+          : 'Cada arquivo é enviado separadamente. Se um falhar, os que já subiram continuam no projeto.'
+      }
+      enviar={enviar}
       rotuloConfirmar="Anexar"
     >
       {({ falhou, enviando, limparFalha }) => (
         <>
           <p className="flex items-center gap-2 text-xs text-bb-muted">
-            <SeloSimulado texto="Envio simulado" /> Formatos aceitos: JPEG/JPG, PDF e Word (DOC/DOCX), até 10 MB por arquivo.
+            {USE_MOCK && <SeloSimulado texto="Envio simulado" />} Formatos aceitos: JPEG/JPG, PDF e Word (DOC/DOCX), até 10 MB por arquivo.
           </p>
           <Anexos
             arquivos={arquivos}
@@ -59,14 +88,45 @@ export function AnexarEvidenciasModal({ projeto, aberto, onFechar, onFeito }: { 
             }}
             erro={erro}
             falhou={falhou}
-            enviando={enviando}
+            enviando={enviando && !Object.keys(estados).length}
+            estados={estados}
           />
-          <Campo label="Descrição (opcional)" htmlFor="ev-desc" dica="Ex.: relatório de testes, ata da reunião, foto do protótipo.">
-            <input id="ev-desc" className="input" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-          </Campo>
+          {/* O back-end não guarda a descrição: o campo só existe no modo demonstração */}
+          {USE_MOCK && (
+            <Campo label="Descrição (opcional)" htmlFor="ev-desc" dica="Ex.: relatório de testes, ata da reunião, foto do protótipo.">
+              <input id="ev-desc" className="input" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+            </Campo>
+          )}
         </>
       )}
     </FormularioConfirmado>
+  );
+}
+
+export function BaixarEvidencia({ evidencia, compacto }: { evidencia: Evidencia; compacto?: boolean }) {
+  const [baixando, setBaixando] = useState(false);
+  return (
+    <button
+      type="button"
+      className={compacto ? 'grid h-6 w-6 place-items-center rounded text-bb-muted hover:bg-slate-100 hover:text-bb-blue' : 'btn-ghost btn-sm'}
+      title={`Baixar ${evidencia.nomeArquivo}`}
+      aria-label={`Baixar ${evidencia.nomeArquivo}`}
+      disabled={baixando}
+      onClick={async () => {
+        setBaixando(true);
+        try {
+          await evidenciaService.baixar(evidencia);
+        } catch (e) {
+          if (e instanceof ApiError && e.codigo === 'DOWNLOAD_SIMULADO') toast.info(e.message);
+          else toast.error(mensagemErro(e));
+        } finally {
+          setBaixando(false);
+        }
+      }}
+    >
+      {baixando ? <Spinner className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+      {!compacto && 'Baixar'}
+    </button>
   );
 }
 
@@ -133,6 +193,7 @@ export function ListaEvidencias({ evidencias }: { evidencias: Evidencia[] }) {
           <FileText className="h-3.5 w-3.5 text-bb-blue" />
           <span className="max-w-[220px] truncate font-semibold">{e.nomeArquivo}</span>
           <span className="text-bb-muted">{formatarTamanho(e.tamanhoBytes)}</span>
+          <BaixarEvidencia evidencia={e} compacto />
         </li>
       ))}
     </ul>

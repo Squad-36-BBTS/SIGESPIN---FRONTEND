@@ -22,5 +22,7 @@ export function contarNaoLidas(lista: Notificacao[], usuarioId: number): number 
   } catch {
     // ignora
   }
-  return lista.filter((n) => n.criadaEm > vistas).length;
+  // Compara instantes, não textos: o back-end manda a hora de Brasília sem fuso e a marca local é ISO (UTC)
+  const limite = vistas ? new Date(vistas).getTime() : 0;
+  return lista.filter((n) => new Date(n.criadaEm).getTime() > limite).length;
 }

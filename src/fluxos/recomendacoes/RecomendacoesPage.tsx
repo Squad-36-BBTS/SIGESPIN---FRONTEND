@@ -80,7 +80,7 @@ export default function RecomendacoesPage() {
                   <Selo classe={RECOMENDACAO_BADGE[r.status]}>{RECOMENDACAO_LABEL[r.status]}</Selo>
                 </div>
                 <p className="mt-1 text-xs text-bb-muted">
-                  {r.autor.nome} ({PERFIL_LABEL[r.autorPerfil]}) <ArrowRight className="inline h-3 w-3" /> {r.destinatario.nome} · {formatarDataHora(r.criadaEm)}
+                  {r.autor.nome}{r.autorPerfil && ` (${PERFIL_LABEL[r.autorPerfil]})`} <ArrowRight className="inline h-3 w-3" /> {r.destinatario.nome} · {formatarDataHora(r.criadaEm)}
                 </p>
                 <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{r.descricao}</p>
                 {r.status === 'CONVERTIDA' && r.projeto && (

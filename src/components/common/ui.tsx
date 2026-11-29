@@ -159,20 +159,26 @@ export const FORMATOS_EVIDENCIA = ['jpg', 'jpeg', 'pdf', 'doc', 'docx'];
 const TAMANHO_MAX = TAMANHO_MAX_EVIDENCIA;
 const ACEITOS = FORMATOS_EVIDENCIA;
 
+export type EstadoArquivo = 'enviando' | 'enviado' | 'falhou';
+export const chaveArquivo = (f: File) => `${f.name}|${f.size}`;
+
 // Anexos com validação de tipo e tamanho e estado de envio por arquivo.
 // "falhou" marca o arquivo que não foi enviado; o usuário pode removê-lo ou tentar de novo.
+// Com "estados", cada arquivo mostra o próprio andamento (envio um a um, como pede o back-end).
 export function Anexos({
   arquivos,
   onChange,
   erro,
   falhou,
   enviando,
+  estados,
 }: {
   arquivos: File[];
   onChange: (f: File[]) => void;
   erro?: string;
   falhou?: string | null;
   enviando?: boolean;
+  estados?: Record<string, EstadoArquivo>;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [arrastando, setArrastando] = useState(false);
@@ -189,12 +195,19 @@ export function Anexos({
     onChange([...arquivos, ...novos]);
   };
 
+  const estadoDe = (f: File): EstadoArquivo | undefined => estados?.[chaveArquivo(f)] ?? (enviando ? 'enviando' : falhou === f.name ? 'falhou' : undefined);
+  const algumEnviado = arquivos.some((f) => estadoDe(f) === 'enviado');
+
   const estado = (f: File) =>
-    enviando ? (
+    estadoDe(f) === 'enviado' ? (
+      <span className="flex items-center gap-1 text-xs font-semibold text-emerald-700">
+        <CircleCheck className="h-3.5 w-3.5" /> Enviado
+      </span>
+    ) : estadoDe(f) === 'enviando' ? (
       <span className="flex items-center gap-1 text-xs text-bb-blue">
         <Spinner className="h-3 w-3" /> Enviando
       </span>
-    ) : falhou === f.name ? (
+    ) : estadoDe(f) === 'falhou' ? (
       <span className="flex items-center gap-1 text-xs font-semibold text-rose-600">
         <CircleAlert className="h-3.5 w-3.5" /> Falhou
       </span>
@@ -235,12 +248,12 @@ export function Anexos({
       {arquivos.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {arquivos.map((f) => (
-            <li key={f.name + f.size} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${falhou === f.name ? 'border-rose-300 bg-rose-50' : 'border-bb-line'}`}>
+            <li key={f.name + f.size} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${estadoDe(f) === 'falhou' ? 'border-rose-300 bg-rose-50' : 'border-bb-line'}`}>
               <Paperclip className="h-4 w-4 text-bb-muted" />
               <span className="flex-1 truncate">{f.name}</span>
               <span className="text-xs text-bb-muted">{formatarTamanho(f.size)}</span>
               {estado(f)}
-              <button type="button" className="text-slate-400 hover:text-rose-600" onClick={() => onChange(arquivos.filter((x) => x !== f))} aria-label={`Remover ${f.name}`} disabled={enviando}>
+              <button type="button" className="text-slate-400 hover:text-rose-600" onClick={() => onChange(arquivos.filter((x) => x !== f))} aria-label={`Remover ${f.name}`} disabled={enviando || estadoDe(f) === 'enviado'}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </li>
@@ -249,7 +262,8 @@ export function Anexos({
       )}
       {falhou && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-rose-700">
-          <RotateCw className="h-3.5 w-3.5" /> Nada foi registrado. Remova ou substitua o arquivo e envie de novo.
+          <RotateCw className="h-3.5 w-3.5" />
+          {algumEnviado ? 'Os arquivos marcados como enviados já estão no projeto. Revise e confirme de novo para tentar só o que falhou.' : 'Nada foi registrado. Remova ou substitua o arquivo e envie de novo.'}
         </p>
       )}
     </div>
@@ -377,7 +391,7 @@ export function Modal({
   );
 }
 
-export function Campo({ label, erro, dica, children, htmlFor }: { label: string; erro?: string; dica?: string; children: ReactNode; htmlFor?: string }) {
+export function Campo({ label, erro, dica, children, htmlFor }: { label: ReactNode; erro?: string; dica?: string; children: ReactNode; htmlFor?: string }) {
   return (
     <div>
       <label className="label" htmlFor={htmlFor}>

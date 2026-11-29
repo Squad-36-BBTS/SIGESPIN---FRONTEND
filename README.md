@@ -16,7 +16,7 @@ npm run build      # checagem de tipos + build de produção
 
 **Modo demonstração.** É o padrão (`VITE_USE_MOCK=true` no `.env`): o app usa um banco no navegador que aplica as regras da Fase 3. Cada navegador tem os próprios dados; para voltar ao estado inicial, use **Restaurar dados** em Meu perfil ou na tela de entrada.
 
-**Back-end real.** Para usar o back-end Spring Boot (`http://localhost:8080`, via proxy `/api`), defina `VITE_USE_MOCK=false`. As rotas da API ainda são propostas e ficam em `src/services/index.ts`.
+**API publicada.** Com `VITE_USE_MOCK=false`, o app usa a API do back-end (`https://sigespin-backend.onrender.com/api`). Na sua máquina, use `VITE_API_BASE_URL=/api` e `API_PROXY=https://sigespin-backend.onrender.com` (o proxy do Vite evita o CORS). Veja `docs/INTEGRACAO_API.md` e o `.env.example`.
 
 ## Usuários de teste
 
