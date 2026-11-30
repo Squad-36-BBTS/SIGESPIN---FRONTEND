@@ -5,7 +5,10 @@ import {
   ChevronDown,
   ClipboardCheck,
   FileSearch,
+  Gauge,
+  Gavel,
   History,
+  Lightbulb,
   Lock,
   Sparkles,
   Target,
@@ -39,6 +42,8 @@ function Header() {
   const [oculto, setOculto] = useState(false);
   const [menu, setMenu] = useState(false);
   const [progresso, setProgresso] = useState(0);
+  // No topo, o cabeçalho fica sobre a foto escura do hero (o menu aberto no celular tem fundo branco)
+  const escuro = !solido && !menu;
 
   useEffect(() => {
     let ultimo = window.scrollY;
@@ -72,7 +77,7 @@ function Header() {
         }`}
       >
         <a href="#topo" onClick={(e) => irPara(e, '#topo')} aria-label="SIGES-PIN, voltar ao topo">
-          <Logo />
+          <Logo claro={escuro} />
         </a>
         <nav
           aria-label="Seções"
@@ -88,7 +93,9 @@ function Header() {
                 irPara(e, n.href);
                 setMenu(false);
               }}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-bb-blue-light hover:text-bb-blue"
+              className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                escuro ? 'text-white/85 hover:bg-white/10 hover:text-white' : 'text-slate-600 hover:bg-bb-blue-light hover:text-bb-blue'
+              }`}
             >
               {n.label}
             </a>
@@ -98,7 +105,7 @@ function Header() {
           <Link to="/login" className="btn-primary h-10">
             Entrar
           </Link>
-          <button type="button" className="btn-ghost h-10 lg:hidden" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+          <button type="button" className={`h-10 lg:hidden ${escuro ? 'btn text-white hover:bg-white/10' : 'btn-ghost'}`} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
             {menu ? 'Fechar' : 'Menu'}
           </button>
         </div>
@@ -122,97 +129,88 @@ function Rotulo({ n, texto }: { n: string; texto: string }) {
   );
 }
 
+// Hero no padrão corporativo: foto em largura total com degradê azul-marinho do lado do texto,
+// texto branco à esquerda e, na borda de baixo, a jornada em quatro passos (sem cartões sobre a foto).
 function Hero() {
   const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} id="topo" className="relative overflow-hidden pb-16 pt-28 sm:pt-32 lg:pb-24">
-      {/* Fundo: grade sutil + brilho azul */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 opacity-60"
-        style={{
-          backgroundImage: 'linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          maskImage: 'radial-gradient(ellipse at 30% 20%, black 20%, transparent 70%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at 30% 20%, black 20%, transparent 70%)',
-        }}
+    <section ref={ref} id="topo" className="relative isolate overflow-hidden bg-bb-navy text-white">
+      <img
+        src={IMAGENS.hero}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]"
+        loading="eager"
+        {...{ fetchpriority: 'high' }}
       />
-      <div className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-bb-blue/10 blur-3xl" />
+      {/* Degradê: sólido onde está o texto, abre para a foto à direita; embaixo, base para a faixa da jornada */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-bb-navy from-30% via-bb-navy/85 via-55% to-bb-navy/30" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-64 bg-gradient-to-t from-bb-navy to-transparent" />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
-        <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-bb-line bg-white px-3 py-1 text-xs font-bold text-bb-slate shadow-card" data-reveal>
-            <span className="h-2 w-2 rounded-full bg-bb-yellow ring-2 ring-bb-blue/30" />
+      <div className="mx-auto flex min-h-[640px] max-w-6xl flex-col justify-center px-4 pb-16 pt-32 sm:px-6 lg:min-h-[680px] lg:pb-20 lg:pt-36">
+        <div className="max-w-2xl">
+          <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-white/80" data-reveal>
+            <span className="h-0.5 w-10 bg-bb-yellow" />
             Hub de Inovação · BB Tecnologia e Serviços
           </p>
-          <h1 className="text-[2.6rem] font-bold leading-[1.05] tracking-tight text-bb-slate sm:text-6xl">
+          <h1 className="text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl">
             <span data-lines className="block">
               <span>Da ideia ao impacto,</span>
             </span>
             <span data-lines className="block">
               <span>
-                com <span className="relative whitespace-nowrap text-bb-blue">governança<span className="absolute inset-x-0 bottom-1 -z-10 h-3 bg-bb-yellow/80 sm:h-4" /></span>.
+                com <span className="text-bb-yellow">governança</span>.
               </span>
             </span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-bb-muted" data-reveal>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80" data-reveal>
             O SIGES-PIN organiza o portfólio de inovação da BBTS: demandas espontâneas ou induzidas, triagem e qualificação, pareceres técnicos, maturidade medida em TRL,
             Kanban com as etapas reais da jornada e decisões de governança registradas com evidências.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3" data-reveal>
-            <Link to="/login" className="btn-primary h-12 px-6 text-base">
+          <div className="mt-9 flex flex-wrap gap-3" data-reveal>
+            <Link to="/login" className="btn h-12 bg-bb-yellow px-6 text-base text-bb-navy hover:bg-bb-yellow-dark">
               Acessar o sistema <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/cadastro" className="btn-secondary h-12 px-6 text-base">
+            <Link to="/cadastro" className="btn h-12 border border-white/50 px-6 text-base text-white hover:border-white hover:bg-white/10">
               Solicitar acesso
             </Link>
           </div>
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-600" data-reveal>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/85" data-reveal>
             {['Portfólio visível a todos os perfis', 'Demandante valida as entregas', 'Histórico auditável'].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-bb-blue" /> {t}
+                <Check className="h-4 w-4 text-bb-yellow" /> {t}
               </li>
             ))}
           </ul>
         </div>
+      </div>
 
-        <figure className="relative" data-reveal>
-          <div className="overflow-hidden rounded-panel border border-white shadow-float">
-            <img
-              src={IMAGENS.hero}
-              alt="Equipe colaborando em notebooks durante sessão de inovação"
-              className="aspect-[4/3.4] w-full object-cover"
-              loading="eager"
-              {...{ fetchpriority: 'high' }}
-            />
-          </div>
-          {/* Cartões flutuantes com dados do sistema */}
-          <div className="boiar absolute -left-4 top-8 w-56 rounded-xl border border-bb-line bg-white/95 p-3.5 shadow-float backdrop-blur sm:-left-10">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-bb-muted">Atualização de maturidade</p>
-            <p className="mt-1 text-sm font-bold text-bb-slate">TRL 3 → TRL 4</p>
-            <div className="mt-2 flex gap-0.5">
-              {Array.from({ length: 9 }, (_, i) => (
-                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < 3 ? 'bg-bb-blue' : i === 3 ? 'bg-bb-yellow' : 'bg-slate-200'}`} />
-              ))}
-            </div>
-            <span className="badge mt-2.5 border-amber-200 bg-amber-50 text-amber-800">Com 3 evidências</span>
-          </div>
-          <div className="boiar absolute -bottom-6 right-2 w-60 rounded-xl border border-bb-line bg-white/95 p-3.5 shadow-float backdrop-blur [animation-delay:-2.5s] sm:-right-6">
-            <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-bb-blue-light text-bb-blue">
-                <Sparkles className="h-4 w-4" />
-              </span>
+      {/* Faixa da jornada na borda de baixo do hero */}
+      <div className="border-t border-white/15 bg-bb-navy/70 backdrop-blur-sm" data-reveal>
+        <ol className="mx-auto grid max-w-6xl sm:grid-cols-2 lg:grid-cols-4">
+          {JORNADA.map((j, i) => (
+            <li key={j.t} className={`flex gap-4 px-4 py-6 sm:px-6 ${i > 0 ? 'border-t border-white/15 sm:border-t-0' : ''} ${i % 2 === 1 ? 'sm:border-l sm:border-white/15' : ''} ${i === 2 ? 'sm:border-t sm:border-white/15 lg:border-t-0 lg:border-l' : ''} ${i === 3 ? 'sm:border-t lg:border-t-0' : ''}`}>
+              <j.icon className="mt-0.5 h-5 w-5 shrink-0 text-bb-yellow" />
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-bb-muted">Sugestão da IA</p>
-                <p className="text-sm font-bold text-bb-slate">Eficiência operacional</p>
+                <p className="flex items-baseline gap-2 font-bold">
+                  <span className="font-mono text-xs text-white/50">0{i + 1}</span> {j.t}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-white/70">{j.d}</p>
               </div>
-            </div>
-            <p className="mt-2 text-xs text-bb-muted">Sugestão para revisão; nada é decidido pela IA.</p>
-          </div>
-        </figure>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
+
+const JORNADA = [
+  { icon: Lightbulb, t: 'Entrada', d: 'Demandas espontâneas ou de campanhas, num registro único.' },
+  { icon: ClipboardCheck, t: 'Triagem', d: 'Qualificação do Analista e pareceres dos Especialistas.' },
+  { icon: Gauge, t: 'Maturidade', d: 'TRL de 1 a 9, sempre com evidências do projeto.', trl: true },
+  { icon: Gavel, t: 'Governança', d: 'Avanços decididos com justificativa e histórico.' },
+];
 
 function Sistema() {
   const ref = useReveal<HTMLElement>();

@@ -23,17 +23,35 @@ import { ARENA_BADGE, ARENA_LABEL, TAREFA_LABEL, TIPO_CAMPANHA_LABEL } from '@/u
 import { formatarTamanho, iniciais } from '@/utils/formatters';
 import type { Permissao } from '@/utils/permissoes';
 
+// Símbolo do SIGES-PIN: um "S" de dois traços paralelos (a jornada pelas etapas) e o ponto amarelo (a ideia).
+// O mesmo desenho está em public/favicon.svg, dentro do quadrado azul.
+export function SimboloSiges({ className = 'h-9 w-9', traco = 'currentColor' }: { className?: string; traco?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
+      <path
+        d="M25 12.5L10.5 18.7C4.6 21.2 6.4 29.6 12.6 27L30.5 19.3C37.2 16.4 42.3 26.4 35.2 29.6L8.5 41"
+        fill="none"
+        stroke={traco}
+        strokeWidth="5.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="36" cy="8.5" r="4.6" fill="#FCFC30" />
+    </svg>
+  );
+}
+
+// Logo com contorno: o símbolo branco dentro do quadrado azul (o mesmo desenho do favicon)
 export function Logo({ claro = false, compacto = false }: { claro?: boolean; compacto?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="relative grid h-9 w-9 place-items-center rounded-lg bg-bb-blue text-white font-bold text-[15px] tracking-tight">
-        SP
-        <span className="absolute -right-1 -bottom-1 h-3 w-3 rounded-full bg-bb-yellow ring-2 ring-white" />
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-bb-blue ${claro ? 'ring-1 ring-white/40' : ''}`}>
+        <SimboloSiges className="h-7 w-7" traco="#FFFFFF" />
       </span>
       {!compacto && (
         <span className="leading-tight">
-          <span className={`block font-bold text-[17px] tracking-tight ${claro ? 'text-white' : 'text-bb-slate'}`}>SIGES-PIN</span>
-          <span className={`block text-[11px] ${claro ? 'text-white/70' : 'text-bb-muted'}`}>Portfólio de Inovação · BBTS</span>
+          <span className={`block text-[17px] font-bold tracking-[0.06em] ${claro ? 'text-white' : 'text-bb-blue'}`}>SIGES-PIN</span>
+          <span className={`block whitespace-nowrap text-[11px] ${claro ? 'text-white/70' : 'text-bb-muted'}`}>Portfólio de Inovação · BBTS</span>
         </span>
       )}
     </span>
