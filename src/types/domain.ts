@@ -429,6 +429,7 @@ export interface CriarProjetoRequest {
   trlInicialDeclarado: number;
   hipoteseSolucao: string | null;
   recomendacaoId?: number | null; // conversão de uma recomendação
+  radarInicial?: ScoresRadar | null; // notas do radar sugeridas pela IA; viram a leitura INICIAL
 }
 
 export interface QualificacaoRequest {

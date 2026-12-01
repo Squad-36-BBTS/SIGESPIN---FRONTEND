@@ -226,8 +226,13 @@ export const projetoService = {
   },
   async avaliarTrl(id: number, req: AvaliacaoTrlRequest): Promise<void> {
     if (USE_MOCK) return mock.registrarAvaliacaoTrl(id, req);
-    // O radar não é salvo nesta rota
-    await api.post(`/projetos/${id}/avaliacoes-trl`, { nivel: req.nivel, justificativa: req.justificativa, evidenciasIds: req.evidenciaIds });
+    // Com radar, a mesma chamada grava a leitura (INICIAL se o projeto ainda não tiver uma, senão ATUAL)
+    await api.post(`/projetos/${id}/avaliacoes-trl`, {
+      nivel: req.nivel,
+      justificativa: req.justificativa,
+      evidenciasIds: req.evidenciaIds,
+      radar: req.radar,
+    });
   },
   async moverDireto(id: number, req: MovimentacaoRequest): Promise<{ destino: string }> {
     if (USE_MOCK) return mock.moverDireto(id, req);
