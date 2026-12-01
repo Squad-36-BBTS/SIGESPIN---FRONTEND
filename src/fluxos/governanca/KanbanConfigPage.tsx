@@ -7,7 +7,7 @@ import { Campo, Erro, Modal, PageHeader, Selo, Skeleton, Spinner } from '@/compo
 import { temRota } from '@/fluxos/registro';
 import { useAsync, useAuth } from '@/hooks';
 import { kanbanService, projetoService } from '@/services';
-import { mensagemErro } from '@/services/api';
+import { mensagemErro, USE_MOCK } from '@/services/api';
 import type { EtapaKanban, TipoTerminal } from '@/types/domain';
 import { CORES_ETAPA, TIPO_TERMINAL_LABEL } from '@/utils/constants';
 import { porPerfil } from '@/utils/permissoes';
@@ -277,25 +277,32 @@ function ColunaModal({ etapa, etapas, onFechar, onSalvo }: { etapa: EtapaKanban 
             </select>
           </Campo>
         </div>
-        <Campo label="Descrição (opcional)" htmlFor="col-desc">
-          <input id="col-desc" className="input" value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} />
-        </Campo>
-        <fieldset>
-          <legend className="label">Cor</legend>
-          <div className="flex flex-wrap gap-2">
-            {CORES_ETAPA.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setForm({ ...form, cor: c })}
-                className={`h-8 w-8 rounded-full ring-offset-2 transition ${form.cor === c ? 'ring-2 ring-bb-slate' : ''}`}
-                style={{ background: c }}
-                aria-label={`Cor ${c}`}
-                aria-pressed={form.cor === c}
-              />
-            ))}
-          </div>
-        </fieldset>
+        {/* O back-end não guarda descrição nem cor: a cor vem do código da coluna */}
+        {USE_MOCK ? (
+          <>
+            <Campo label="Descrição (opcional)" htmlFor="col-desc">
+              <input id="col-desc" className="input" value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} />
+            </Campo>
+            <fieldset>
+              <legend className="label">Cor</legend>
+              <div className="flex flex-wrap gap-2">
+                {CORES_ETAPA.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setForm({ ...form, cor: c })}
+                    className={`h-8 w-8 rounded-full ring-offset-2 transition ${form.cor === c ? 'ring-2 ring-bb-slate' : ''}`}
+                    style={{ background: c }}
+                    aria-label={`Cor ${c}`}
+                    aria-pressed={form.cor === c}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          </>
+        ) : (
+          <p className="rounded-lg bg-slate-50 p-3 text-xs text-bb-muted">A cor da coluna é definida pelo código (Ideação, POC, MVP, Concluído e Descontinuado têm cor própria; as demais ficam em cinza).</p>
+        )}
       </form>
     </Modal>
   );
