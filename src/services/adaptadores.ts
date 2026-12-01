@@ -171,13 +171,16 @@ export const paraRecomendacao =
   (mapa: MapaUsuarios, eu?: { id: number; nome: string } | null) =>
   (r: Json): Recomendacao => ({
     id: r.id,
-    autor: pessoa(r.autorId, mapa, eu) ?? { id: 0, nome: '—' },
-    autorPerfil: mapa.get(r.autorId)?.perfil ?? null,
-    destinatario: pessoa(r.destinatarioId, mapa, eu) ?? { id: 0, nome: '—' },
+    // O back-end já manda autor, destinatário e projeto resolvidos; o mapa de usuários fica como reserva
+    autor: r.autor ? { id: r.autor.id, nome: r.autor.nome } : pessoa(r.autorId, mapa, eu) ?? { id: 0, nome: '—' },
+    autorPerfil: r.autor?.perfil ?? mapa.get(r.autorId)?.perfil ?? null,
+    destinatario: r.destinatario
+      ? { id: r.destinatario.id, nome: r.destinatario.nome }
+      : pessoa(r.destinatarioId, mapa, eu) ?? { id: 0, nome: '—' },
     titulo: r.titulo,
     descricao: r.descricao,
     status: r.status as StatusRecomendacao,
-    projeto: r.projetoId != null ? { id: r.projetoId, titulo: `Projeto #${r.projetoId}` } : null,
+    projeto: r.projeto ?? (r.projetoId != null ? { id: r.projetoId, titulo: `Projeto #${r.projetoId}` } : null),
     justificativaEncerramento: r.justificativaEncerramento ?? null,
     encerradaEm: r.encerradoEm ?? null,
     criadaEm: r.criadoEm,

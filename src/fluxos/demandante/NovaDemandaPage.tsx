@@ -8,9 +8,11 @@ import { useAsync, useAuth } from '@/hooks';
 import { campanhaService, iaService, projetoService, recomendacaoService } from '@/services';
 import { mensagemErro, USE_MOCK } from '@/services/api';
 import { ApiError } from '@/types/api';
-import type { AnaliseIaResponse, OrigemDemanda } from '@/types/domain';
-import { ARENA_LABEL, AREAS_DEMANDANTES, ORIGEM_DESCRICAO, ORIGEM_LABEL, TIPO_CAMPANHA_LABEL, TRL_DEFINICOES, areaNome } from '@/utils/constants';
-import { formatarData } from '@/utils/formatters';
+import type { AnaliseIaResponse, OrigemDemanda, ScoresRadar } from '@/types/domain';
+
+const CHAVES_RADAR: (keyof ScoresRadar)[] = ['negocio', 'produto', 'time', 'receita'];
+import { ARENA_LABEL, AREAS_DEMANDANTES, ORIGEM_DESCRICAO, ORIGEM_LABEL, RADAR_EIXOS, TIPO_CAMPANHA_LABEL, TRL_DEFINICOES, areaNome } from '@/utils/constants';
+import { formatarData, formatarScore } from '@/utils/formatters';
 import { porPerfil } from '@/utils/permissoes';
 
 const MAX_TITULO = 255;
@@ -114,6 +116,8 @@ export default function NovaDemandaPage() {
         trlInicialDeclarado: form.trlInicialDeclarado,
         hipoteseSolucao: form.hipoteseSolucao.trim() || null,
         recomendacaoId,
+        // As notas do radar sugeridas pela IA viram a leitura inicial (o painel compara com a atual)
+        radarInicial: sugestao?.scoresRadar ?? null,
       });
       toast.success(
         recomendacaoId ? `Recomendação convertida em demanda. Ela começa em ${p.etapa.nome}, aguardando a triagem do Analista.` : `Demanda registrada em ${p.etapa.nome}. Próximo responsável: Analista (triagem).`,
@@ -304,6 +308,13 @@ export default function NovaDemandaPage() {
                 )}
                 {sugestao.observacoes}
                 {sugestao.arenaSugerida && ' A demanda começa com a arena “A definir”; o Especialista define a arena depois.'}
+              </p>
+            )}
+            {sugestao?.scoresRadar && (
+              <p className="mt-1 text-xs text-slate-600">
+                Radar inicial sugerido:{' '}
+                {CHAVES_RADAR.map((k, i) => `${RADAR_EIXOS[i]} ${formatarScore(sugestao.scoresRadar![k])}`).join(' · ')}. Essas notas
+                ficam registradas como a leitura inicial do radar.
               </p>
             )}
           </div>

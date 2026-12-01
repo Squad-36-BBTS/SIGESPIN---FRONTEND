@@ -5,7 +5,6 @@ import { Campo } from '@/components/common/ui';
 import { nomesEvidencias, SeletorEvidencias } from '@/components/projeto/evidencias';
 import { FormularioConfirmado, type ModalBaseProps } from '@/components/projeto/formulario';
 import { projetoService } from '@/services';
-import { USE_MOCK } from '@/services/api';
 import type { ScoresRadar } from '@/types/domain';
 import { RADAR_EIXOS } from '@/utils/constants';
 import { formatarScore } from '@/utils/formatters';
@@ -56,7 +55,7 @@ export function AvaliacaoTrlModal({ projeto, aberto, onFechar, onFeito }: ModalB
         ['Nível registrado', `TRL ${nivel}${reducao ? ' (redução)' : nivel === projeto.trlAtual ? ' (mantido)' : ''}`],
         ['Justificativa', justificativa],
         ['Evidências', nomesEvidencias(projeto.evidencias, evidenciaIds)],
-        ...(USE_MOCK ? [['Radar 4D', comRadar ? CHAVES_RADAR.map((k, i) => `${RADAR_EIXOS[i]}: ${formatarScore(radar[k])}`).join(' · ') : 'Sem nova leitura'] as [string, string]] : []),
+        ['Radar 4D', comRadar ? CHAVES_RADAR.map((k, i) => `${RADAR_EIXOS[i]}: ${formatarScore(radar[k])}`).join(' · ') : 'Sem nova leitura'],
       ]}
       aviso={reducao ? `O TRL será reduzido de ${projeto.trlAtual} para ${nivel}. Os dois níveis ficam no histórico.` : undefined}
       enviar={async () => {
@@ -83,8 +82,6 @@ export function AvaliacaoTrlModal({ projeto, aberto, onFechar, onFeito }: ModalB
           <Campo label="Evidências do projeto">
             <SeletorEvidencias evidencias={projeto.evidencias} valor={evidenciaIds} onChange={setEvidenciaIds} erro={erros.evidencias} />
           </Campo>
-          {/* A rota de TRL do back-end não salva o radar: a leitura só existe no modo demonstração */}
-          {USE_MOCK && (
           <div>
             <label className="flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" className="h-4 w-4 accent-bb-blue" checked={comRadar} onChange={(e) => setComRadar(e.target.checked)} />
@@ -106,7 +103,6 @@ export function AvaliacaoTrlModal({ projeto, aberto, onFechar, onFeito }: ModalB
               </div>
             )}
           </div>
-          )}
         </>
       )}
     </FormularioConfirmado>
