@@ -1,7 +1,7 @@
 import { Check, FilePen, MessageSquarePlus } from 'lucide-react';
 
 import type { Entrega } from '@/types/domain';
-import { negado, noProjeto, visivelPara } from '@/utils/permissoes';
+import { noProjeto, visivelPara } from '@/utils/permissoes';
 
 import type { AcaoProjeto, ModalProjetoProps } from '../tipos';
 import { CorrecaoModal } from './CorrecaoModal';
@@ -21,8 +21,10 @@ const acoes: AcaoProjeto[] = [
       if (!visivelPara('validarEntrega', usuario.perfil) || !p.entregas.length) return null;
       const perm = noProjeto('validarEntrega', usuario, p);
       const aValidar = p.entregas.find((e) => !e.validacoes.length);
+      // Sem entrega pendente, a nova manifestação fica na aba Entregas ("Nova validação")
+      if (!aValidar) return null;
       return {
-        perm: perm.permitido && !aValidar ? negado('Não há entrega aguardando a primeira validação. Para uma nova manifestação, use a aba Entregas.') : perm,
+        perm,
         rotulo: 'Validar entrega',
         icon: <Check className="h-4 w-4" />,
         primaria: !!aValidar && perm.permitido,
