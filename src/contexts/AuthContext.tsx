@@ -46,7 +46,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((e) => {
         // Token vencido ou revogado: a sessão some também na landing e no login
-        if (vivo && e instanceof ApiError && e.status === 401) setUsuario(null);
+        if (vivo && e instanceof ApiError && e.status === 401) {
+          setUsuario(null);
+          if (window.location.pathname.startsWith('/app')) window.location.replace('/login?expirado=true');
+        }
       });
     return () => {
       vivo = false;

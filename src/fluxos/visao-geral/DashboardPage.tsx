@@ -41,7 +41,7 @@ export default function DashboardPage() {
   const m = useAsync(() => dashboardService.metricas(filtro), [filtro.periodoDias, filtro.etapaId, filtro.origem]);
   const config = useAsync(() => kanbanService.configuracao(), []);
   // A lista de recentes usa os mesmos filtros dos indicadores
-  const recentes = useAsync(() => projetoService.listar({ ...filtro, tamanho: 5 }), [filtro.periodoDias, filtro.etapaId, filtro.origem]);
+  const recentes = useAsync(() => projetoService.listar({ ...filtro, arquivamento: 'ATIVOS', tamanho: 5 }), [filtro.periodoDias, filtro.etapaId, filtro.origem]);
   const d = m.dados;
   const temFiltro = !!(filtro.periodoDias || filtro.etapaId || filtro.origem);
   // Cada indicador leva ao portfólio com o mesmo recorte: período, origem e etapa

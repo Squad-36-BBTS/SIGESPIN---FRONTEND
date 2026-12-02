@@ -135,7 +135,7 @@ export default function ProjetoDetalhesPage() {
               <span className="text-bb-muted">Demandante:</span> <strong>{p.demandante?.nome ?? 'Não vinculado'}</strong>
             </span>
             <span>
-              <span className="text-bb-muted">Analista:</span> <strong>{p.analistaResponsavel?.nome ?? 'Aguardando triagem'}</strong>
+              <span className="text-bb-muted">Analista:</span> <strong>{p.analistaResponsavel?.nome ?? (p.qualificacoes.length ? 'Não definido' : 'Aguardando triagem')}</strong>
             </span>
           </div>
           {p.pendencias.length > 0 && (
@@ -273,7 +273,7 @@ function VisaoGeral({ p }: { p: ProjetoDetalhe }) {
         </Info>
         <Info label="TRL atual">TRL {p.trlAtual}</Info>
         <Info label="Demandante responsável">{p.demandante?.nome ?? <span className="italic text-amber-700">Não vinculado (legado)</span>}</Info>
-        <Info label="Analista responsável">{p.analistaResponsavel?.nome ?? <span className="italic text-slate-400">Aguardando triagem</span>}</Info>
+        <Info label="Analista responsável">{p.analistaResponsavel?.nome ?? <span className="italic text-slate-400">{p.qualificacoes.length ? 'Não definido' : 'Aguardando triagem'}</span>}</Info>
         <Info label="Lei do Bem">{simNao(p.potencialLeiDoBem)}</Info>
         <Info label="Dispêndio estimado">{formatarMoedaBRL(p.dispendioEstimado)}</Info>
         {p.arquivado && <Info label="Arquivamento">{`${formatarData(p.arquivadoEm)} · ${p.motivoArquivamento ?? ''}`}</Info>}

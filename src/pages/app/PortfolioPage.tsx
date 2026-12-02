@@ -278,7 +278,7 @@ function Lista({ projetos, total, pagina, setPagina, carregando, limpar }: { pro
                 </td>
                 <td className="px-3 py-3.5 text-xs text-slate-600">
                   <span className="block">{p.demandante?.nome ?? <span className="italic text-amber-700">Sem Demandante</span>}</span>
-                  <span className="block text-bb-muted">{p.analistaResponsavel?.nome ?? <span className="italic text-slate-400">Sem analista</span>}</span>
+                  <span className="block text-bb-muted">{p.analistaResponsavel?.nome ?? <span className="italic text-slate-400">Analista não definido</span>}</span>
                 </td>
                 <td className="px-5 py-3.5 text-right text-bb-muted">{formatarData(p.atualizadoEm)}</td>
               </tr>
@@ -360,7 +360,7 @@ function CartaoKanban({ p }: { p: Projeto }) {
       <TrlMeter trl={p.trlAtual} className="mt-2.5" />
       <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-bb-muted">
         <UserRound className="h-3.5 w-3.5" />
-        <span className="truncate">{p.analistaResponsavel?.nome ?? 'Sem analista'}</span>
+        <span className="truncate">{p.analistaResponsavel?.nome ?? 'Analista não definido'}</span>
         <span className="ml-auto font-semibold">{areaSigla(p.areaDemandanteId)}</span>
       </div>
       <div className="mt-2">
