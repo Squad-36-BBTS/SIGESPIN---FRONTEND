@@ -63,7 +63,7 @@ export function ConexaoServidor({ children }: { children: ReactNode }) {
         {/* Passou do tempo normal de acordar: costuma ser servidor fora do ar ou domínio não liberado no CORS */}
         {segundos >= 240 && (
           <p className="mt-3 rounded-lg bg-amber-50 p-3 text-left text-xs text-amber-900">
-            Está demorando mais que o normal. Continuamos tentando. Se não conectar, avise o back-end com o horário e o endereço deste site: o servidor pode estar fora do ar ou este domínio não estar liberado no CORS.
+            Está demorando mais que o normal. Continuamos tentando; se não conectar em alguns minutos, tente novamente mais tarde.
           </p>
         )}
       </div>

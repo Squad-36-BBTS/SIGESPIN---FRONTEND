@@ -26,7 +26,7 @@ export function ArquivamentoModal({ projeto, aberto, onFechar, onFeito }: ModalB
       onFechar={onFechar}
       onAtualizar={onFeito}
       titulo={arquivar ? 'Arquivar projeto' : 'Reativar projeto'}
-      descricao={`${projeto.titulo} · versão ${projeto.versao}`}
+      descricao={projeto.titulo}
       validar={() => {
         if (!justificativa.trim()) {
           setErro('A justificativa é obrigatória.');

@@ -24,7 +24,7 @@ export default function NotificacoesPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="Áreas adicionais" titulo="Notificações" descricao="Movimentações realizadas por Especialistas no Kanban, visíveis para todos os perfis." />
+      <PageHeader eyebrow="Acompanhamento" titulo="Notificações" descricao="Movimentações realizadas por Especialistas no Kanban, visíveis para todos os perfis." />
       {erro && <Erro texto={erro} onTentar={recarregar} />}
       {!dados ? (
         <Skeleton className="h-64" />

@@ -2,7 +2,8 @@ import { CheckCircle2, Send } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
-import { Campo, SeloDiscussao, SeloSimulado, Spinner } from '@/components/common/ui';
+import { USE_MOCK } from '@/services/api';
+import { Campo, SeloSimulado, Spinner } from '@/components/common/ui';
 import { authService } from '@/services';
 import { mensagemErro } from '@/services/api';
 import { ApiError } from '@/types/api';
@@ -73,8 +74,7 @@ export default function CadastroPage() {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight">Solicitar acesso</h1>
-            <SeloDiscussao />
-            <SeloSimulado />
+            {USE_MOCK && <SeloSimulado />}
           </div>
           <p className="mt-1 text-sm text-bb-muted">Não há cadastro direto: o pedido é analisado pela administração, que define o seu perfil.</p>
 

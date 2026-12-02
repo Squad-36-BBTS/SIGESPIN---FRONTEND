@@ -107,7 +107,7 @@ export default function KanbanConfigPage() {
                         {!e.ativa && <Selo classe="border-slate-200 bg-white text-slate-500">Inativa</Selo>}
                       </p>
                       <p className="text-xs text-bb-muted">
-                        Ordem {e.ordem} · versão {e.versao} · {uso} projeto{uso !== 1 && 's'}
+                        Ordem {e.ordem} · {uso} projeto{uso !== 1 && 's'}
                         {e.descricao ? ` · ${e.descricao}` : ''}
                       </p>
                     </div>
@@ -246,7 +246,7 @@ function ColunaModal({ etapa, etapas, onFechar, onSalvo }: { etapa: EtapaKanban 
     <Modal
       aberto
       onFechar={onFechar}
-      titulo={criando ? 'Nova coluna' : `Editar coluna · versão ${etapa.versao}`}
+      titulo={criando ? 'Nova coluna' : 'Editar coluna'}
       rodape={
         <>
           <button className="btn-ghost" onClick={onFechar} disabled={enviando}>
