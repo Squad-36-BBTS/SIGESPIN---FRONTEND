@@ -31,6 +31,7 @@ export function FormularioConfirmado({
   aviso,
   enviar,
   rotuloConfirmar,
+  rotuloFechar = 'Cancelar',
   perigo,
   aoConflitar,
   children,
@@ -46,6 +47,8 @@ export function FormularioConfirmado({
   aviso?: ReactNode;
   enviar: () => Promise<string>;
   rotuloConfirmar: string;
+  /** Texto do botão que fecha sem enviar. Em formulários de cancelamento, "Voltar" evita confusão. */
+  rotuloFechar?: string;
   perigo?: boolean;
   aoConflitar?: () => void;
   children: (f: EstadoEnvio) => ReactNode;
@@ -115,7 +118,7 @@ export function FormularioConfirmado({
         ) : (
           <>
             <button className="btn-ghost" onClick={onFechar}>
-              Cancelar
+              {rotuloFechar}
             </button>
             <button type="submit" form="form-confirmado" className="btn-primary">
               Revisar

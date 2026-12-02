@@ -51,6 +51,7 @@ export function EncerrarPropostaModal({ alvo, descricao, onFechar, onFeito }: { 
         return acao === 'APROVAR' ? 'Proposta aprovada e aplicada ao quadro.' : acao === 'REJEITAR' ? 'Proposta rejeitada.' : 'Proposta cancelada.';
       }}
       rotuloConfirmar={acao === 'APROVAR' ? 'Confirmar aprovação' : acao === 'REJEITAR' ? 'Confirmar rejeição' : 'Confirmar cancelamento'}
+      rotuloFechar={cancelar ? 'Voltar' : 'Cancelar'}
       perigo={acao !== 'APROVAR'}
     >
       {() => (

@@ -95,7 +95,7 @@ export default function PropostasPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Icone className="h-4 w-4 text-bb-blue" />
                   <h2 className="font-bold">{descrever(p)}</h2>
-                  <Selo classe="border-slate-200 bg-slate-50 text-slate-600">{p.tipo}</Selo>
+                  <Selo classe="border-slate-200 bg-slate-50 text-slate-600">{p.tipo === 'COLUNA' ? 'Coluna' : 'Percurso'}</Selo>
                   <Selo classe={GOVERNANCA_BADGE[p.status]}>{GOVERNANCA_LABEL[p.status]}</Selo>
                   <span className="ml-auto text-xs text-bb-muted">
                     {p.autor.nome} · {formatarDataHora(p.criadaEm)}
@@ -126,7 +126,7 @@ export default function PropostasPage() {
                   <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-bb-line pt-4">
                     {cancelar.permitido && (
                       <button className="btn-ghost btn-sm" onClick={() => setEncerrar({ p, acao: 'CANCELAR' })}>
-                        Cancelar pedido
+                        Cancelar proposta
                       </button>
                     )}
                     {podeDecidir && (

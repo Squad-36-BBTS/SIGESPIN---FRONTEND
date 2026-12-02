@@ -767,7 +767,7 @@ function Historico({ p }: { p: ProjetoDetalhe }) {
     ...p.pareceres.map((x) => ({ quando: x.criadoEm, titulo: x.consultaId ? 'Parecer em resposta à consulta' : 'Parecer independente', quem: x.especialista.nome, detalhe: x.conclusao })),
     ...p.avaliacoesTrl.map((a) => ({ quando: a.criadaEm, titulo: `Avaliação TRL: ${a.trlAnterior} → ${a.trlNovo}`, quem: a.responsavel.nome, detalhe: a.justificativa })),
     ...p.solicitacoes.map((s) => ({ quando: s.criadaEm, titulo: `Pedido de avanço: ${s.origem.nome} → ${s.destino.nome}`, quem: s.solicitante.nome, detalhe: s.justificativa })),
-    ...p.solicitacoes.filter((s) => s.encerradaEm).map((s) => ({ quando: s.encerradaEm!, titulo: `Pedido ${GOVERNANCA_LABEL[s.status].toLowerCase()}`, quem: s.encerradaPor?.nome ?? '—', detalhe: s.justificativaEncerramento ?? undefined })),
+    ...p.solicitacoes.filter((s) => s.encerradaEm).map((s) => ({ quando: s.encerradaEm!, titulo: `Pedido de avanço ${GOVERNANCA_LABEL[s.status].toLowerCase().replace(/a$/, 'o')}`, quem: s.encerradaPor?.nome ?? '—', detalhe: s.justificativaEncerramento ?? undefined })),
     ...p.historicoTransicoes.filter((h) => h.tipoMudanca === 'ETAPA').map((h) => ({ quando: h.dataMudanca, titulo: `Movimentação: ${h.valorAnterior} → ${h.valorNovo}`, quem: h.usuario.nome, detalhe: h.motivo ?? undefined })),
     ...p.entregas.map((e) => ({ quando: e.registradaEm, titulo: `Entrega #${e.id} submetida`, quem: e.registradaPor.nome, detalhe: e.descricao })),
     ...p.entregas.flatMap((e) => e.validacoes.map((v) => ({ quando: v.em, titulo: `Validação da entrega #${e.id}: ${VALIDACAO_LABEL[v.resultado]}`, quem: v.por.nome, detalhe: v.observacoes }))),
