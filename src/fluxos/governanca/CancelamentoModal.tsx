@@ -44,6 +44,7 @@ export function CancelamentoModal({ solicitacao, onFechar, onFeito }: { solicita
         await governancaService.cancelar(s.id, { justificativa });
         return `Pedido cancelado. O projeto segue em ${s.origem.nome}.`;
       }}
+      rotuloFechar="Voltar"
       rotuloConfirmar="Confirmar cancelamento"
       perigo
     >
