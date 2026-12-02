@@ -125,7 +125,6 @@ export default function ProjetoDetalhesPage() {
                 <Archive className="h-3 w-3" /> Arquivado
               </Selo>
             )}
-            <span className="ml-auto text-[11px] text-bb-muted">versão {p.versao}</span>
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight">{p.titulo}</h1>
           <p className="mt-1 text-sm text-bb-muted">

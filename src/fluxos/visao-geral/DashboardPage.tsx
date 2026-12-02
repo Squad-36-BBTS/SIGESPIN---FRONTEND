@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Bar, Doughnut } from 'react-chartjs-2';
 import { Link } from 'react-router-dom';
 
-import { ArenaBadge, EtapaBadge, Erro, OrigemBadge, SeloDiscussao, Skeleton, TarefaBadge, TrlBadge } from '@/components/common/ui';
+import { ArenaBadge, EtapaBadge, Erro, OrigemBadge, Skeleton, TarefaBadge, TrlBadge } from '@/components/common/ui';
 import { RadarChart } from '@/components/radar/RadarChart';
 import { temRota } from '@/fluxos/registro';
 import { useAsync, useAuth } from '@/hooks';
@@ -112,9 +112,6 @@ export default function DashboardPage() {
             <X className="h-4 w-4" /> Limpar
           </button>
         )}
-        <span className="ml-auto">
-          <SeloDiscussao texto="Indicadores a validar com o cliente" />
-        </span>
       </div>
 
       {m.erro && <Erro texto={m.erro} onTentar={m.recarregar} />}
@@ -144,7 +141,7 @@ export default function DashboardPage() {
 
       <section className="card p-5">
         <h2 className="font-bold">Pendências do portfólio</h2>
-        <p className="text-xs text-bb-muted">Estados de tarefa. Eles não são etapas do Kanban.</p>
+        <p className="text-xs text-bb-muted">O que aguarda a ação de cada perfil. Clique para ver os projetos.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {TAREFAS.map((t) => (
             <Link key={t} to={`/app/portfolio?${qs({ pendencia: t })}`} className="rounded-xl border border-dashed border-bb-line-2 p-4 transition hover:border-bb-blue hover:bg-bb-blue-light/40">

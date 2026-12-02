@@ -82,7 +82,7 @@ export function EditarProjetoModal({ projeto, aberto, onFechar, onFeito }: Modal
       aberto={aberto}
       onFechar={onFechar}
       onAtualizar={onFeito}
-      titulo={`Editar projeto · versão ${versao}`}
+      titulo="Editar projeto"
       descricao="Os responsáveis devem estar ativos e ter os perfis correspondentes. A alteração entra no histórico de gestão."
       largura="max-w-3xl"
       validar={() => {
@@ -115,10 +115,10 @@ export function EditarProjetoModal({ projeto, aberto, onFechar, onFeito }: Modal
           {recente && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
               <p className="flex items-center gap-2 font-bold">
-                <RefreshCw className="h-4 w-4" /> O projeto mudou para a versão {recente.versao}. O seu rascunho foi preservado.
+                <RefreshCw className="h-4 w-4" /> Outra pessoa alterou o projeto enquanto você editava. O seu rascunho foi preservado.
               </p>
               <p className="mt-1">Valores atuais: {recente.titulo} · {ARENA_LABEL[recente.arena]} · Demandante {recente.demandante?.nome ?? '—'} · Analista {recente.analistaResponsavel?.nome ?? '—'} · {formatarMoedaBRL(recente.dispendioEstimado)}</p>
-              <p className="mt-1 text-xs">Revise os campos e clique em Revisar para salvar sobre a versão mais recente.</p>
+              <p className="mt-1 text-xs">Revise os campos e clique em Revisar para salvar sobre os dados mais recentes.</p>
             </div>
           )}
           {!projeto.demandante && (

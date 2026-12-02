@@ -33,7 +33,7 @@ export default function RecomendacoesPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Áreas adicionais"
+        eyebrow="Demandas"
         titulo="Recomendações"
         descricao={`Sugestões de demanda para Demandantes. ${visao}`}
         acoes={
