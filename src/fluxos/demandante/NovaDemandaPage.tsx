@@ -51,7 +51,17 @@ export default function NovaDemandaPage() {
   const [esperaIa, setEsperaIa] = useState(0);
   const [salvando, setSalvando] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
-  const set = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }));
+  // Editar um campo limpa o erro dele: a mensagem não fica presa depois que a pessoa corrige
+  const set = (p: Partial<typeof form>) => {
+    setForm((f) => ({ ...f, ...p }));
+    setErros((er) => {
+      const chaves = Object.keys(p).filter((k) => er[k]);
+      if (!chaves.length) return er;
+      const novo = { ...er };
+      for (const k of chaves) delete novo[k];
+      return novo;
+    });
+  };
 
   // A conversão traz o título e a descrição da recomendação; o destinatário pode ajustar
   const rec = recomendacao.dados;
@@ -241,7 +251,60 @@ export default function NovaDemandaPage() {
               <textarea id="dor" rows={5} className={`input ${erros.descricaoDor ? 'input-erro' : ''}`} value={form.descricaoDor} onChange={(e) => set({ descricaoDor: e.target.value })} />
             </Campo>
           </div>
-          <div className="mt-5 grid gap-5 md:grid-cols-[1fr_1.4fr]">
+
+          {/* Assistente de IA: em destaque, logo depois da dor, porque preenche os campos abaixo */}
+          <section className="mt-5 rounded-xl border border-violet-200 bg-violet-50 p-4" aria-labelledby="ia-titulo">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 id="ia-titulo" className="flex items-center gap-1.5 text-sm font-bold text-violet-900">
+                  <WandSparkles className="h-4 w-4" /> Assistente de IA
+                </h2>
+                <p className="mt-1 text-sm text-slate-700">
+                  Com o título e a descrição da dor, a IA sugere a hipótese, o TRL inicial, a arena e o radar. Você revisa tudo antes de salvar.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn h-10 bg-violet-600 text-white shadow-sm hover:bg-violet-700 active:bg-violet-800"
+                onClick={sugerir}
+                disabled={sugerindo || esperaIa > 0}
+              >
+                {sugerindo ? <Spinner /> : <WandSparkles className="h-4 w-4" />}
+                {esperaIa > 0 ? `Tente de novo em ${esperaIa} s` : sugestao ? 'Sugerir de novo' : 'Sugerir hipótese e TRL com IA'}
+                {USE_MOCK && <SeloSimulado texto="IA simulada" />}
+              </button>
+            </div>
+            {/* Aviso obrigatório do guia de integração */}
+            <p className="mt-3 flex gap-1.5 text-xs font-medium text-slate-700">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              A análise usa um serviço externo gratuito. Não informe dados pessoais, de clientes ou sigilosos.
+            </p>
+            {sugestao && (
+              <div className="mt-3 rounded-lg border border-violet-200 bg-white p-3 text-sm text-slate-800">
+                <p className="font-semibold text-violet-900">Sugestão aplicada nos campos abaixo</p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-5">
+                  {sugestao.arenaSugerida && (
+                    <li>
+                      Arena sugerida: <strong>{ARENA_LABEL[sugestao.arenaSugerida]}</strong>
+                    </li>
+                  )}
+                  {sugestao.potencialLeiDoBem !== undefined && (
+                    <li>
+                      Potencial de Lei do Bem: <strong>{sugestao.potencialLeiDoBem ? 'sim' : 'não'}</strong> (hipótese a validar pelo Especialista)
+                    </li>
+                  )}
+                  {sugestao.scoresRadar && (
+                    <li>
+                      Radar inicial: <strong>{CHAVES_RADAR.map((k, i) => `${RADAR_EIXOS[i]} ${formatarScore(sugestao.scoresRadar![k])}`).join(' · ')}</strong>. Fica registrado como a leitura inicial do radar.
+                    </li>
+                  )}
+                </ul>
+                {sugestao.observacoes && <p className="mt-2 text-slate-600">{sugestao.observacoes}</p>}
+              </div>
+            )}
+          </section>
+
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
             <Campo
               label={
                 <>
@@ -270,6 +333,25 @@ export default function NovaDemandaPage() {
             <Campo
               label={
                 <>
+                  Arena estratégica{sugestao?.arenaSugerida && <SugeridoIa />}
+                </>
+              }
+              dica="Quem define a arena é o Especialista, depois do parecer."
+            >
+              <div className="input flex min-h-10 flex-wrap items-center gap-2 bg-slate-50" aria-readonly="true">
+                <ArenaBadge arena="A_DEFINIR" />
+                {sugestao?.arenaSugerida && (
+                  <span className="flex items-center gap-1.5 text-sm text-slate-700">
+                    · sugestão da IA: <ArenaBadge arena={sugestao.arenaSugerida} />
+                  </span>
+                )}
+              </div>
+            </Campo>
+          </div>
+          <div className="mt-5">
+            <Campo
+              label={
+                <>
                   Hipótese de solução (opcional){sugeridos.hipotese && <SugeridoIa />}
                 </>
               }
@@ -286,37 +368,6 @@ export default function NovaDemandaPage() {
                 }}
               />
             </Campo>
-          </div>
-          <div className="mt-3 rounded-lg border border-bb-line bg-slate-50 p-3">
-            <button type="button" className="btn-ghost btn-sm" onClick={sugerir} disabled={sugerindo || esperaIa > 0}>
-              {sugerindo ? <Spinner /> : <WandSparkles className="h-4 w-4" />}
-              {esperaIa > 0 ? `Tente de novo em ${esperaIa} s` : 'Sugerir hipótese e TRL com IA'}
-              {USE_MOCK && <SeloSimulado texto="IA simulada" />}
-            </button>
-            {/* Aviso obrigatório do guia de integração */}
-            <p className="mt-2 flex gap-1.5 text-xs text-slate-600">
-              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-              A análise usa um serviço externo gratuito. Não informe dados pessoais, de clientes ou sigilosos.
-            </p>
-            {sugestao && (sugestao.arenaSugerida || sugestao.observacoes) && (
-              <p className="mt-2 text-xs text-slate-600">
-                {sugestao.arenaSugerida && (
-                  <>
-                    Arena sugerida: <strong>{ARENA_LABEL[sugestao.arenaSugerida]}</strong>
-                    {sugestao.potencialLeiDoBem !== undefined && <> · Potencial Lei do Bem: {sugestao.potencialLeiDoBem ? 'sim' : 'não'}</>}.{' '}
-                  </>
-                )}
-                {sugestao.observacoes}
-                {sugestao.arenaSugerida && ' A demanda começa com a arena “A definir”; o Especialista define a arena depois.'}
-              </p>
-            )}
-            {sugestao?.scoresRadar && (
-              <p className="mt-1 text-xs text-slate-600">
-                Radar inicial sugerido:{' '}
-                {CHAVES_RADAR.map((k, i) => `${RADAR_EIXOS[i]} ${formatarScore(sugestao.scoresRadar![k])}`).join(' · ')}. Essas notas
-                ficam registradas como a leitura inicial do radar.
-              </p>
-            )}
           </div>
 
           <div className="mt-6 flex justify-end border-t border-bb-line pt-5">
